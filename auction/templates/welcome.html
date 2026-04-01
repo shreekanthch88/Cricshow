@@ -291,36 +291,6 @@
 
 	        <section>
 	            <div class="section-head">
-	                <h2>Team Player Lists</h2>
-	                <p>Separate squad list for each team</p>
-	            </div>
-
-	            <div class="grid">
-	                {% for team in team_cards %}
-	                    <article class="card">
-	                        <h3>{{ team.name }}</h3>
-	                        <span class="pill">{{ team.player_count }} player{{ team.player_count|pluralize }}</span>
-	                        {% if team.players %}
-	                            <ul class="player-list">
-	                                {% for player in team.players %}
-	                                    <li>{{ player.name }} - {{ player.role }}{% if player.sold_price %} - Rs. {{ player.sold_price }}{% endif %}</li>
-	                                {% endfor %}
-	                            </ul>
-	                        {% else %}
-	                            <p class="empty">No players assigned to this team yet.</p>
-	                        {% endif %}
-	                    </article>
-	                {% empty %}
-	                    <article class="card">
-	                        <h3>No team player lists yet</h3>
-	                        <p class="empty">Create teams and sell players to see separate team lists here.</p>
-	                    </article>
-	                {% endfor %}
-	            </div>
-	        </section>
-
-	        <section>
-	            <div class="section-head">
 	                <h2>Player Lists</h2>
 	                <p>{{ total_players }} total player{{ total_players|pluralize }}</p>
             </div>

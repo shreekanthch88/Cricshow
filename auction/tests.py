@@ -1,5 +1,7 @@
 from django.contrib.admin.sites import AdminSite
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.test.client import RequestFactory
 from django.urls import reverse
 
 from .admin import PlayerAdmin
@@ -8,6 +10,7 @@ from .models import AuctionState, Bid, Player, Team
 
 class AuctionFlowTests(TestCase):
     def setUp(self):
+        self.factory = RequestFactory()
         self.team_a = Team.objects.create(name="Team A", budget=100000)
         self.team_b = Team.objects.create(name="Team B", budget=100000)
         self.player = Player.objects.create(player_id=18, name="Virat Kohli", role="Batsman", base_price=50000)
@@ -46,7 +49,7 @@ class AuctionFlowTests(TestCase):
         self.assertContains(response, self.team_a.name)
         self.assertContains(response, unsold_player.name)
 
-    def test_welcome_page_shows_separate_team_player_lists(self):
+    def test_print_page_shows_separate_team_player_lists(self):
         sold_player = Player.objects.create(
             player_id=77,
             name="KL Rahul",
@@ -57,12 +60,37 @@ class AuctionFlowTests(TestCase):
             status=Player.STATUS_SOLD,
         )
 
-        response = self.client.get(reverse("welcome"))
+        response = self.client.get(reverse("welcome_print"))
 
         self.assertContains(response, "Team Player Lists")
-        self.assertContains(response, "Separate squad list for each team")
+        self.assertContains(response, "Player ID")
         self.assertContains(response, sold_player.name)
         self.assertContains(response, f"{self.team_a.name}</h3>")
+
+    def test_print_page_shows_photo_column(self):
+        response = self.client.get(reverse("welcome_print"))
+
+        self.assertContains(response, "Photo")
+        self.assertContains(response, "No photo")
+
+    def test_print_page_shows_player_id_in_all_players_table(self):
+        response = self.client.get(reverse("welcome_print"))
+
+        self.assertContains(response, "Player ID")
+        self.assertContains(response, str(self.player.player_id))
+
+    def test_print_page_all_players_are_sorted_by_player_id(self):
+        lower_id_player = Player.objects.create(
+            player_id=7,
+            name="Ajinkya Rahane",
+            role="Batsman",
+            base_price=35000,
+        )
+
+        response = self.client.get(reverse("welcome_print"))
+        content = response.content.decode()
+
+        self.assertLess(content.find(f"<td>{lower_id_player.player_id}</td>"), content.find(f"<td>{self.player.player_id}</td>"))
 
     def test_print_layout_page_opens(self):
         response = self.client.get(reverse("welcome_print"))
@@ -81,6 +109,39 @@ class AuctionFlowTests(TestCase):
         self.assertEqual(player_admin.fields[0], "player_id")
         self.assertIn("player_id", player_admin.list_display)
         self.assertIn("id", player_admin.list_display)
+
+    def test_admin_changing_sold_player_team_updates_budgets(self):
+        user = get_user_model().objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="testpass123",
+        )
+        sold_player = Player.objects.create(
+            player_id=90,
+            name="Hardik Pandya",
+            role="All-rounder",
+            base_price=50000,
+            sold_price=60000,
+            team=self.team_a,
+            status=Player.STATUS_SOLD,
+        )
+        self.team_a.budget = 40000
+        self.team_a.save(update_fields=["budget"])
+
+        request = self.factory.post("/admin/auction/player/")
+        request.user = user
+
+        sold_player.team = self.team_b
+        player_admin = PlayerAdmin(Player, AdminSite())
+        player_admin.save_model(request, sold_player, form=None, change=True)
+
+        self.team_a.refresh_from_db()
+        self.team_b.refresh_from_db()
+        sold_player.refresh_from_db()
+
+        self.assertEqual(sold_player.team, self.team_b)
+        self.assertEqual(self.team_a.budget, 100000)
+        self.assertEqual(self.team_b.budget, 40000)
 
     def test_bid_and_sell_flow_updates_budget_and_player(self):
         self.client.post(reverse("nominate_player"), {"player_id": self.player.player_id})
@@ -208,14 +269,16 @@ class AuctionFlowTests(TestCase):
         self.assertIsNone(state.current_player)
         self.assertTrue(any("already sold to Team A" in str(message) for message in messages_list))
 
-    def test_unsold_player_cannot_be_nominated_again(self):
+    def test_unsold_player_can_be_nominated_again(self):
         self.client.post(reverse("nominate_player"), {"player_id": self.player.player_id})
         self.client.post(reverse("mark_unsold"))
 
         response = self.client.post(reverse("nominate_player"), {"player_id": self.player.player_id}, follow=True)
 
+        self.player.refresh_from_db()
         state = AuctionState.objects.get(pk=1)
         messages_list = list(response.context["messages"])
 
-        self.assertIsNone(state.current_player)
-        self.assertTrue(any("already marked unsold" in str(message) for message in messages_list))
+        self.assertEqual(state.current_player, self.player)
+        self.assertEqual(state.current_bid, self.player.base_price)
+        self.assertTrue(any("is now on the auction board" in str(message) for message in messages_list))

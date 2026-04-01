@@ -85,14 +85,14 @@
 
         .hero-media {
             display: grid;
-            grid-template-columns: 180px 1fr;
+            grid-template-columns: 480px 1fr;
             gap: 18px;
             align-items: start;
         }
 
         .player-photo {
             width: 100%;
-            height: 180px;
+            height: 600px;
             object-fit: cover;
             border-radius: 16px;
             background: #e5e7eb;
@@ -107,7 +107,7 @@
 
         .player-photo-placeholder {
             width: 100%;
-            height: 180px;
+            height: 600px;
             border-radius: 16px;
             background: linear-gradient(135deg, #bfdbfe, #bbf7d0);
         }
@@ -285,6 +285,11 @@
         @media (max-width: 700px) {
             .hero-media {
                 grid-template-columns: 1fr;
+            }
+
+            .player-photo,
+            .player-photo-placeholder {
+                height: 420px;
             }
         }
     </style>

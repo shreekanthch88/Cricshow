@@ -37,7 +37,7 @@ def build_welcome_team_cards():
 
 def build_welcome_context():
     teams, team_cards = build_welcome_team_cards()
-    players = Player.objects.select_related("team").order_by("name")
+    players = Player.objects.select_related("team").order_by("player_id", "name")
     total_players = players.count()
     pending_count = players.filter(status=Player.STATUS_PENDING).count()
     sold_count = players.filter(status=Player.STATUS_SOLD).count()
@@ -158,9 +158,6 @@ def nominate_player(request):
     if player.status == Player.STATUS_SOLD:
         team_name = player.team.name if player.team else "another team"
         messages.error(request, f"{player.name} is already sold to {team_name}.")
-        return redirect("auction")
-    if player.status == Player.STATUS_UNSOLD:
-        messages.error(request, f"{player.name} is already marked unsold and cannot be nominated again.")
         return redirect("auction")
 
     _assign_player_to_state(state, player)

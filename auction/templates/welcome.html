@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CricShow Teams</title>
+    <style>
+        :root {
+            --bg: #f7f1e3;
+            --panel: #fffdf7;
+            --ink: #1f2937;
+            --muted: #6b7280;
+            --accent: #b45309;
+            --accent-dark: #7c2d12;
+            --line: #e5dcc8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, #fde68a 0, transparent 30%),
+                linear-gradient(135deg, #fff7ed, var(--bg));
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1100px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 48px 0 56px;
+        }
+
+        .hero, .card {
+            background: rgba(255, 253, 247, 0.92);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: 0 18px 45px rgba(124, 45, 18, 0.08);
+        }
+
+        .hero {
+            padding: 36px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: var(--accent-dark);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            line-height: 1.05;
+        }
+
+        .lead {
+            max-width: 680px;
+            margin: 18px 0 0;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .button {
+            display: inline-block;
+            text-decoration: none;
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-weight: 700;
+        }
+
+        .button-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .button-secondary {
+            border: 1px solid var(--line);
+            color: var(--ink);
+            background: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 26px 0 10px;
+        }
+
+        .stat {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: end;
+            margin: 34px 0 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            padding: 22px;
+        }
+
+        .team-photo {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 18px;
+            margin-bottom: 16px;
+            display: block;
+            background: #efe7d5;
+        }
+
+        .team-photo-placeholder {
+            width: 100%;
+            height: 180px;
+            border-radius: 18px;
+            margin-bottom: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #fde68a, #f5d0fe);
+            color: var(--accent-dark);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .meta, .empty {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .players {
+            margin: 10px 0 0;
+            padding-left: 18px;
+        }
+
+        .player-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .player-list {
+            margin: 14px 0 0;
+            padding-left: 18px;
+            line-height: 1.7;
+        }
+
+        .pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: var(--accent-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 20px, 1100px);
+                padding-top: 20px;
+            }
+            .hero {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <p class="eyebrow">CricShow</p>
+	            <h1>Welcome to the team hub</h1>
+	            <p class="lead">
+	                Teams compete with live bids, admins update the board manually,
+	                and players are sold to the highest bidder when the auction closes.
+	            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>{{ team_count }}</strong>
+                    Teams
+                </div>
+                <div class="stat">
+                    <strong>{{ total_players }}</strong>
+                    Total players
+                </div>
+                <div class="stat">
+                    <strong>{{ pending_count }}</strong>
+                    Players waiting
+                </div>
+                <div class="stat">
+                    <strong>{{ sold_count }}</strong>
+                    Players sold
+                </div>
+                <div class="stat">
+                    <strong>{{ unsold_count }}</strong>
+                    Players unsold
+                </div>
+            </div>
+
+            <p class="meta">
+                Current board:
+                {% if current_player %}
+                    {{ current_player.name }} ({{ auction_status }})
+                {% else %}
+                    no player selected yet
+                {% endif %}
+            </p>
+
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'auction' %}">Enter live auction</a>
+                <a class="button button-secondary" href="{% url 'welcome_print' %}" target="_blank" rel="noopener">Original print layout</a>
+                <a class="button button-secondary" href="/admin/">Manage teams and players</a>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-head">
+                <h2>Teams</h2>
+                <p>{{ team_count }} total team{{ team_count|pluralize }}</p>
+            </div>
+
+            <div class="grid">
+                {% for team in team_cards %}
+                    <article class="card">
+                        {% if team.photo %}
+                            <img src="{{ team.photo.url }}" alt="{{ team.name }}" class="team-photo">
+                        {% else %}
+                            <div class="team-photo-placeholder">{{ team.name }}</div>
+                        {% endif %}
+
+                        <h3>{{ team.name }}</h3>
+                        <p class="meta">
+                            Budget: Rs. {{ team.budget }}<br>
+                            Squad size: {{ team.player_count }}
+                        </p>
+
+	                        {% if team.players %}
+	                            <ul class="players">
+	                                {% for player in team.preview_players %}
+	                                    <li>{{ player.name }} - {{ player.role }}</li>
+	                                {% endfor %}
+	                            </ul>
+                                {% if team.player_count > 5 %}
+                                    <p class="meta">Showing 5 of {{ team.player_count }} players.</p>
+                                {% endif %}
+	                        {% else %}
+	                            <p class="empty">No players assigned yet.</p>
+	                        {% endif %}
+	                    </article>
+                {% empty %}
+                    <article class="card">
+                        <h3>No teams yet</h3>
+                        <p class="empty">Create a team from the admin panel to see it here.</p>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+	        <section>
+	            <div class="section-head">
+	                <h2>Team Player Lists</h2>
+	                <p>Separate squad list for each team</p>
+	            </div>
+
+	            <div class="grid">
+	                {% for team in team_cards %}
+	                    <article class="card">
+	                        <h3>{{ team.name }}</h3>
+	                        <span class="pill">{{ team.player_count }} player{{ team.player_count|pluralize }}</span>
+	                        {% if team.players %}
+	                            <ul class="player-list">
+	                                {% for player in team.players %}
+	                                    <li>{{ player.name }} - {{ player.role }}{% if player.sold_price %} - Rs. {{ player.sold_price }}{% endif %}</li>
+	                                {% endfor %}
+	                            </ul>
+	                        {% else %}
+	                            <p class="empty">No players assigned to this team yet.</p>
+	                        {% endif %}
+	                    </article>
+	                {% empty %}
+	                    <article class="card">
+	                        <h3>No team player lists yet</h3>
+	                        <p class="empty">Create teams and sell players to see separate team lists here.</p>
+	                    </article>
+	                {% endfor %}
+	            </div>
+	        </section>
+
+	        <section>
+	            <div class="section-head">
+	                <h2>Player Lists</h2>
+	                <p>{{ total_players }} total player{{ total_players|pluralize }}</p>
+            </div>
+
+            <div class="player-groups">
+                <article class="card">
+                    <h3>All players</h3>
+                    <span class="pill">{{ total_players }} total</span>
+                    {% if all_players %}
+                        <ul class="player-list">
+                            {% for player in all_players %}
+                                <li>
+                                    {{ player.name }} - {{ player.role }} - {{ player.get_status_display }}
+                                    {% if player.team %}(Team: {{ player.team.name }}){% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="empty">No players added yet.</p>
+                    {% endif %}
+                </article>
+
+                <article class="card">
+                    <h3>Sold players</h3>
+                    <span class="pill">{{ sold_count }} sold</span>
+                    {% if sold_players %}
+                        <ul class="player-list">
+                            {% for player in sold_players %}
+                                <li>{{ player.name }} - {{ player.role }} - {{ player.team.name }} - Rs. {{ player.sold_price }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="empty">No players sold yet.</p>
+                    {% endif %}
+                </article>
+
+                <article class="card">
+                    <h3>Unsold players</h3>
+                    <span class="pill">{{ unsold_count }} unsold</span>
+                    {% if unsold_players %}
+                        <ul class="player-list">
+                            {% for player in unsold_players %}
+                                <li>{{ player.name }} - {{ player.role }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="empty">No unsold players yet.</p>
+                    {% endif %}
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

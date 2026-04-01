@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CricShow Print Layout</title>
+    <style>
+        :root {
+            --ink: #111827;
+            --muted: #4b5563;
+            --line: #d1d5db;
+            --panel: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Times New Roman", Georgia, serif;
+            color: var(--ink);
+            background: #f3f4f6;
+        }
+
+        .page {
+            width: min(980px, calc(100% - 32px));
+            margin: 24px auto;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 28px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .button {
+            display: inline-block;
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--ink);
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        .meta {
+            color: var(--muted);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin: 20px 0 28px;
+        }
+
+        .stat {
+            border: 1px solid var(--line);
+            padding: 12px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        .section {
+            margin-top: 26px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid var(--line);
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        .lists {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        ul {
+            margin: 10px 0 0;
+            padding-left: 18px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .page {
+                width: 100%;
+                margin: 0;
+                border: 0;
+                padding: 0;
+            }
+
+            .toolbar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .stats,
+            .lists {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="toolbar">
+            <button class="button" onclick="window.print()">Print / Download</button>
+            <a class="button" href="{% url 'welcome' %}">Back to welcome page</a>
+        </div>
+
+        <header>
+            <h1>Auction Summary</h1>
+            <p class="meta">CricShow original print layout</p>
+            <p class="meta">
+                Current board:
+                {% if current_player %}
+                    {{ current_player.name }} ({{ auction_status }})
+                {% else %}
+                    no player selected yet
+                {% endif %}
+            </p>
+        </header>
+
+        <section class="stats">
+            <div class="stat"><strong>{{ team_count }}</strong>Teams</div>
+            <div class="stat"><strong>{{ total_players }}</strong>Total players</div>
+            <div class="stat"><strong>{{ pending_count }}</strong>Players waiting</div>
+            <div class="stat"><strong>{{ sold_count }}</strong>Players sold</div>
+            <div class="stat"><strong>{{ unsold_count }}</strong>Players unsold</div>
+        </section>
+
+        <section class="section">
+            <h2>All Players</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Team</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in all_players %}
+                        <tr>
+                            <td>{{ player.name }}</td>
+                            <td>{{ player.role }}</td>
+                            <td>{{ player.get_status_display }}</td>
+                            <td>{% if player.team %}{{ player.team.name }}{% else %}-{% endif %}</td>
+                            <td>
+                                {% if player.sold_price %}
+                                    Rs. {{ player.sold_price }}
+                                {% else %}
+                                    Rs. {{ player.base_price }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">No players added yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section lists">
+            <div>
+                <h2>Sold Players</h2>
+                {% if sold_players %}
+                    <ul>
+                        {% for player in sold_players %}
+                            <li>{{ player.name }} - {{ player.team.name }} - Rs. {{ player.sold_price }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="meta">No players sold yet.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2>Unsold Players</h2>
+                {% if unsold_players %}
+                    <ul>
+                        {% for player in unsold_players %}
+                            <li>{{ player.name }} - {{ player.role }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="meta">No unsold players yet.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.addEventListener("load", function () {
+            window.print();
+        });
+    </script>
+</body>
+</html>

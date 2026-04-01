@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CricShow Live Auction</title>
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --panel: #ffffff;
+            --ink: #111827;
+            --muted: #6b7280;
+            --accent: #047857;
+            --accent-dark: #065f46;
+            --danger: #b91c1c;
+            --line: #d1d5db;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 100%);
+            color: var(--ink);
+        }
+
+        .page {
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 40px;
+        }
+
+        .topbar, .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(17, 24, 39, 0.06);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .topbar a {
+            color: var(--accent-dark);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 20px;
+        }
+
+        .auction-board {
+            display: grid;
+            gap: 20px;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #d1fae5;
+            color: var(--accent-dark);
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .headline {
+            display: grid;
+            gap: 12px;
+        }
+
+        .hero-media {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .player-photo {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 16px;
+            background: #e5e7eb;
+        }
+
+        .player-photo-placeholder,
+        .team-badge-placeholder {
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .player-photo-placeholder {
+            width: 100%;
+            height: 180px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #bfdbfe, #bbf7d0);
+        }
+
+        .price {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 800;
+        }
+
+        .meta {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: grid;
+            gap: 12px;
+        }
+
+        .step-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .step-card {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            background: #f9fafb;
+        }
+
+        .step-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .player-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .summary-box {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            background: white;
+        }
+
+        .summary-box strong {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        input, button, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            font: inherit;
+        }
+
+        input {
+            background: white;
+        }
+
+        button {
+            cursor: pointer;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+        }
+
+        button.secondary {
+            background: white;
+            color: var(--ink);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .message-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 16px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .message-list li {
+            background: #f9fafb;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .history {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .history li, .budget-row {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #f9fafb;
+        }
+
+        .budget-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .budget-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .team-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .team-badge-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #d1fae5;
+            color: var(--accent-dark);
+            flex-shrink: 0;
+        }
+
+        .auction-actions,
+        .desk-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .inline-note {
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .hero-media {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="topbar">
+            <div>
+                <a href="{% url 'welcome' %}">Back to welcome page</a>
+                <h1 style="margin: 8px 0 0;">CricShow Live Auction</h1>
+            </div>
+            <a href="/admin/">Admin panel</a>
+        </section>
+
+        {% if messages %}
+            <ul class="message-list">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="layout">
+            <section class="auction-board">
+                <article class="panel headline">
+                    <span class="status" id="status">{{ state.status }}</span>
+                    <div class="hero-media">
+                        {% if state.current_player and state.current_player.photo_url %}
+                            <img
+                                src="{{ state.current_player.photo_url }}"
+                                alt="{% if state.current_player %}{{ state.current_player.name }}{% else %}Player{% endif %}"
+                                class="player-photo"
+                                id="player-photo"
+                            >
+                        {% else %}
+                            <div class="player-photo player-photo-placeholder" id="player-photo-placeholder">
+                                {% if state.current_player %}{{ state.current_player.name }}{% else %}Player{% endif %}
+                            </div>
+                            <img src="" alt="" class="player-photo" id="player-photo" style="display: none;">
+                        {% endif %}
+                        <div>
+                            <h2 id="player-name">
+                                {% if state.current_player %}{{ state.current_player.name }}{% else %}No player selected{% endif %}
+                            </h2>
+                            <p class="meta" id="player-role">
+                                {% if state.current_player %}Role: {{ state.current_player.role }}{% else %}Choose a player to begin the auction.{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="price">Rs. <span id="current-bid">{{ state.current_bid }}</span></div>
+	                    <p class="meta">
+	                        Base price: Rs. <span id="base-price">{% if state.current_player %}{{ state.current_player.base_price }}{% else %}0{% endif %}</span><br>
+	                        Leading team: <strong id="leading-team">{% if state.leading_team %}{{ state.leading_team.name }}{% else %}No bids yet{% endif %}</strong><br>
+	                        Increment: Rs. <span id="bid-increment">{{ state.bid_increment }}</span>
+	                    </p>
+                    <p id="auction-message">{{ state.message }}</p>
+                </article>
+
+	                <article class="panel">
+	                    <h3>Admin Auction Desk</h3>
+                        <div class="step-grid">
+                            <section class="step-card">
+                                <span class="step-label">Step 1</span>
+                                <h4>Player Display</h4>
+                                <div class="player-summary">
+                                    <div class="summary-box">
+                                        <strong id="step-player-name">
+                                            {% if state.current_player %}{{ state.current_player.name }}{% else %}No player selected{% endif %}
+                                        </strong>
+                                        Player name
+                                    </div>
+                                    <div class="summary-box">
+                                        <strong>Rs. <span id="step-base-price">{% if state.current_player %}{{ state.current_player.base_price }}{% else %}0{% endif %}</span></strong>
+                                        Base price
+                                    </div>
+                                </div>
+	                                <div class="controls" style="margin-top: 14px;">
+	                                    <form method="post" action="{% url 'nominate_player' %}" class="controls">
+	                                        {% csrf_token %}
+	                                            <input type="number" min="1" step="1" name="player_id" id="player-id-input" placeholder="Enter player ID" required>
+		                                        <select id="player-picker">
+		                                            <option value="">Choose player by name</option>
+		                                            {% for player in available_players %}
+		                                                <option value="{{ player.player_id }}">ID {{ player.player_id|default:player.id }} - {{ player.name }} - {{ player.role }} - Rs. {{ player.base_price }}</option>
+		                                            {% endfor %}
+		                                        </select>
+	                                        <button type="submit">Load player</button>
+	                                    </form>
+	                                    <div class="desk-actions">
+	                                        <form method="post" action="{% url 'start_auction' %}">
+	                                            {% csrf_token %}
+	                                            <button type="submit" class="secondary">Start auction</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="step-card">
+                                <span class="step-label">Step 2</span>
+                                <h4>Admin Enters Bid</h4>
+                                <form id="manual-bid-form" class="controls">
+                                    <input type="number" min="0" step="1" name="amount" id="bid-amount" placeholder="Enter amount manually" required>
+                                    <select name="team_id" id="bid-team" required>
+                                        <option value="">Select team</option>
+                                        {% for team in teams %}
+                                            <option value="{{ team.id }}">{{ team.name }} - Rs. {{ team.budget }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit">Update Bid</button>
+                                </form>
+                            </section>
+
+                            <section class="step-card">
+                                <span class="step-label">Step 3</span>
+                                <h4>Updated Bid</h4>
+                                <div class="player-summary">
+                                    <div class="summary-box">
+                                        <strong>Rs. <span id="step-current-bid">{{ state.current_bid }}</span></strong>
+                                        Current bid
+                                    </div>
+                                    <div class="summary-box">
+                                        <strong id="step-team-name">{% if state.leading_team %}{{ state.leading_team.name }}{% else %}No bids yet{% endif %}</strong>
+                                        Team name
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="step-card">
+                                <span class="step-label">Step 4</span>
+                                <h4>Sold Player</h4>
+                                <p class="inline-note">Click SOLD to assign the player, reduce the team budget, and mark the player as sold.</p>
+                                <div class="auction-actions" style="margin-top: 14px;">
+                                    <form method="post" action="{% url 'sell_player' %}">
+                                        {% csrf_token %}
+                                        <button type="submit">SOLD</button>
+                                    </form>
+                                    <form method="post" action="{% url 'mark_unsold' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="danger">Mark unsold</button>
+                                    </form>
+                                </div>
+                            </section>
+
+                            <section class="step-card">
+                                <span class="step-label">Step 5</span>
+                                <h4>Next Player</h4>
+                                <p class="inline-note">Load the next pending player without affecting sold players, budgets, or previous bids.</p>
+                                <form method="post" action="{% url 'next_player' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="secondary">Next player</button>
+                                </form>
+                            </section>
+                        </div>
+	                </article>
+	            </section>
+
+            <aside class="auction-board">
+                <article class="panel">
+                    <h3>Recent bids</h3>
+                    <ul class="history" id="bid-history">
+                        {% for bid in bid_history %}
+                            <li>{{ bid.team.name }} bid Rs. {{ bid.amount }}</li>
+                        {% empty %}
+                            <li>No bids yet.</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+
+                <article class="panel">
+                    <h3>Team budgets</h3>
+                    <div class="budget-list" id="budget-list">
+                        {% for team in teams %}
+                            <div class="budget-row">
+                                {% if team.photo %}
+                                    <img src="{{ team.photo.url }}" alt="{{ team.name }}" class="team-thumb">
+                                {% else %}
+                                    <span class="team-badge-placeholder">{{ team.name|slice:":1" }}</span>
+                                {% endif %}
+                                <span>{{ team.name }}: Rs. <span data-budget-for="{{ team.id }}">{{ team.budget }}</span></span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        async function refreshState() {
+            const response = await fetch("{% url 'auction_state_api' %}");
+            const data = await response.json();
+
+            document.getElementById("status").innerText = data.status;
+	            document.getElementById("player-name").innerText = data.current_player || "No player selected";
+                document.getElementById("step-player-name").innerText = data.current_player || "No player selected";
+	            document.getElementById("player-role").innerText = data.current_player ? `Role: ${data.player_role}` : "Choose a player to begin the auction.";
+            const playerPhoto = document.getElementById("player-photo");
+            const playerPhotoPlaceholder = document.getElementById("player-photo-placeholder");
+            if (data.player_photo_url) {
+                playerPhoto.src = data.player_photo_url;
+                playerPhoto.alt = data.current_player || "Player";
+                playerPhoto.style.display = "block";
+                if (playerPhotoPlaceholder) {
+                    playerPhotoPlaceholder.style.display = "none";
+                }
+            } else {
+                playerPhoto.style.display = "none";
+                if (playerPhotoPlaceholder) {
+                    playerPhotoPlaceholder.style.display = "grid";
+                    playerPhotoPlaceholder.innerText = data.current_player || "Player";
+                }
+            }
+	            document.getElementById("base-price").innerText = data.base_price;
+                document.getElementById("step-base-price").innerText = data.base_price;
+	            document.getElementById("current-bid").innerText = data.current_bid;
+                document.getElementById("step-current-bid").innerText = data.current_bid;
+	            document.getElementById("leading-team").innerText = data.leading_team;
+                document.getElementById("step-team-name").innerText = data.leading_team;
+	            document.getElementById("bid-increment").innerText = data.bid_increment;
+	            document.getElementById("auction-message").innerText = data.message;
+
+            const history = document.getElementById("bid-history");
+            history.innerHTML = "";
+            if (data.history.length === 0) {
+                history.innerHTML = "<li>No bids yet.</li>";
+            } else {
+                data.history.forEach((item) => {
+                    const li = document.createElement("li");
+                    li.innerText = `${item.team} bid Rs. ${item.amount} at ${item.timestamp}`;
+                    history.appendChild(li);
+                });
+            }
+
+            data.teams.forEach((team) => {
+                const budgetNode = document.querySelector(`[data-budget-for='${team.id}']`);
+                if (budgetNode) {
+                    budgetNode.innerText = team.budget;
+                }
+            });
+        }
+
+	        async function placeBid(teamId, amount) {
+	            const formData = new FormData();
+	            formData.append("team_id", teamId);
+                formData.append("amount", amount);
+
+	            const response = await fetch("{% url 'place_bid' %}", {
+	                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                },
+                body: formData,
+            });
+
+	            const data = await response.json();
+	            if (!data.ok) {
+	                alert(data.error);
+	            }
+	            await refreshState();
+	        }
+
+            document.getElementById("manual-bid-form").addEventListener("submit", async function (event) {
+                event.preventDefault();
+                const teamId = document.getElementById("bid-team").value;
+                const amount = document.getElementById("bid-amount").value;
+
+                if (!teamId || !amount) {
+                    alert("Select a team and enter the bid amount.");
+                    return;
+                }
+
+                await placeBid(teamId, amount);
+            });
+
+            const playerPicker = document.getElementById("player-picker");
+            const playerIdInput = document.getElementById("player-id-input");
+            if (playerPicker && playerIdInput) {
+                playerPicker.addEventListener("change", function () {
+                    playerIdInput.value = playerPicker.value;
+                });
+            }
+
+	        refreshState();
+	        setInterval(refreshState, 1000);
+	    </script>
+</body>
+</html>
